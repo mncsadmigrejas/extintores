@@ -15,7 +15,7 @@
   function conta(l, s) { return X.soma(l, function (i) { return X.situacao(i) === s; }); }
   function link(i) { return location.href.replace(/[^\/]*([?#].*)?$/, '') + '#i=' + encodeURIComponent(i.nome) + '&c=' + encodeURIComponent(i.codigo); }
   function mensagem(i) {
-    return 'Paz! Estamos fazendo o levantamento dos extintores de todas as igrejas, para cuidar da segurança e não deixar nenhum vencer.\n\nPrecisamos que alguém da ' + X.nomeIgreja(i.nome) + ' caminhe pela igreja com o celular e cadastre cada extintor no app MNCS | Safe, neste link:\n' + link(i) + '\n\nO app pede uma foto do local e as datas da etiqueta. Leva cerca de um minuto por extintor. No fim, toque em "Já cadastrei todos".\n\nEste link é só da ' + X.nomeIgreja(i.nome) + '. Obrigado!';
+    return 'Olá, equipe da ' + X.nomeIgreja(i.nome) + '! Estamos fazendo o levantamento dos extintores de todas as igrejas, para cuidar da segurança e não deixar nenhum vencer.\n\nPrecisamos que alguém da equipe caminhe pela igreja com o celular e cadastre cada extintor no app MNCS | Safe, neste link:\n' + link(i) + '\n\nO app pede uma foto do local e as datas da etiqueta. Leva cerca de um minuto por extintor. No fim, toque em "Já cadastrei todos".\n\nEste link é só da ' + X.nomeIgreja(i.nome) + '. Obrigado!';
   }
   function n(v, r, c) { return '<td class="n ' + (v ? c || '' : 'zero') + '" data-r="' + r + '">' + v + '</td>'; }
 
