@@ -1,4 +1,4 @@
-# Extintores das igrejas Mananciais
+# MNCS | Safe: controle de extintores das igrejas Mananciais
 
 - **index.html**: app das igrejas. Cada igreja abre o próprio link, fotografa o local de cada extintor e responde a 5 passos. Funciona sem internet e envia depois.
 - **admin.html**: painel da administração. Andamento por igreja, vencidos e a vencer, envio dos links pelo WhatsApp e relatório em PDF.

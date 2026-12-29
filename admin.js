@@ -4,7 +4,7 @@
   try { senha = sessionStorage.getItem('ext_senha') || ''; } catch (e) {}
 
   function login(m) {
-    app.innerHTML = '<div class="tela"><div class="placa">' + X.extintor('Pó ABC') + '<div><h1>Painel dos extintores</h1><p>Administração</p></div></div><form class="corpo" id="f"><label class="campo"><span>Senha do administrador</span><input class="in" type="password" name="s" autocomplete="current-password"></label><p class="sub" style="margin-top:8px">Fica na aba Config da planilha.</p><p class="erro" role="alert">' + esc(m) + '</p><div style="height:14px"></div><button class="btn">Entrar</button></form></div>';
+    app.innerHTML = '<div class="tela">' + X.placa('Administração') + '<form class="corpo" id="f"><label class="campo"><span>Senha do administrador</span><input class="in" type="password" name="s" autocomplete="current-password"></label><p class="sub" style="margin-top:8px">Fica na aba Config da planilha.</p><p class="erro" role="alert">' + esc(m) + '</p><div style="height:14px"></div><button class="btn">Entrar</button></form></div>';
     X.$('#f').onsubmit = function (e) { e.preventDefault(); senha = e.target.s.value.trim(); X.$('#f .btn').disabled = true; X.$('#f .btn').textContent = 'Entrando…'; carregar(); };
   }
   async function carregar() {
@@ -15,13 +15,13 @@
   function conta(l, s) { return X.soma(l, function (i) { return X.situacao(i) === s; }); }
   function link(i) { return location.href.replace(/[^\/]*([?#].*)?$/, '') + '#i=' + encodeURIComponent(i.nome) + '&c=' + encodeURIComponent(i.codigo); }
   function mensagem(i) {
-    return 'Paz! Estamos fazendo o levantamento dos extintores de todas as igrejas, para cuidar da segurança e não deixar nenhum vencer.\n\nPrecisamos que alguém da ' + X.nomeIgreja(i.nome) + ' caminhe pela igreja com o celular e cadastre cada extintor neste link:\n' + link(i) + '\n\nO app pede uma foto do local e as datas da etiqueta. Leva cerca de um minuto por extintor. No fim, toque em "Já cadastrei todos".\n\nEste link é só da ' + X.nomeIgreja(i.nome) + '. Obrigado!';
+    return 'Paz! Estamos fazendo o levantamento dos extintores de todas as igrejas, para cuidar da segurança e não deixar nenhum vencer.\n\nPrecisamos que alguém da ' + X.nomeIgreja(i.nome) + ' caminhe pela igreja com o celular e cadastre cada extintor no app MNCS | Safe, neste link:\n' + link(i) + '\n\nO app pede uma foto do local e as datas da etiqueta. Leva cerca de um minuto por extintor. No fim, toque em "Já cadastrei todos".\n\nEste link é só da ' + X.nomeIgreja(i.nome) + '. Obrigado!';
   }
   function n(v, r, c) { return '<td class="n ' + (v ? c || '' : 'zero') + '" data-r="' + r + '">' + v + '</td>'; }
 
   function desenhar() {
     var at = P.igrejas.filter(function (i) { return i.ativa; }), it = P.itens, feitas = at.filter(function (i) { return i.andamento === 'Concluído'; }).length;
-    var h = '<header class="topo"><div><h1>Painel dos extintores</h1><p>Igrejas Mananciais</p></div><button data-a="atualizar">Atualizar</button></header><div class="painel">';
+    var h = '<header class="topo">' + X.simbolo() + '<div><h1 aria-label="MNCS Safe">' + X.marca + '</h1><p>Controle de extintores</p></div><button data-a="atualizar">Atualizar</button></header><div class="painel">';
     if (aberta) h += detalhe(at.filter(function (i) { return i.nome === aberta; })[0]);
     else {
       h += '<div class="numeros"><div><b>' + feitas + ' de ' + at.length + '</b>igrejas concluídas</div><div><b>' + X.soma(it) + '</b>extintores</div><div class="r"><b>' + conta(it, 'vencido') + '</b>vencidos</div><div><b>' + conta(it, 'breve') + '</b>vencem em 60 dias</div><div><b>' + conta(it, 'semdata') + '</b>sem data</div></div>' +

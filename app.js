@@ -12,7 +12,7 @@
   }
   window.addEventListener('popstate', function () { if (voltar) { var v = voltar; v(); } });
   function topo(titulo, sub, acao, rotulo) {
-    return '<header class="topo"><div><h1>' + esc(titulo) + '</h1>' + (sub || '') + '</div>' + (acao ? '<button data-a="' + acao + '">' + rotulo + '</button>' : '') + '</header>';
+    return '<header class="topo">' + (acao === 'sair' ? X.simbolo() : '') + '<div><h1>' + esc(titulo) + '</h1>' + (sub || '') + '</div>' + (acao ? '<button data-a="' + acao + '">' + rotulo + '</button>' : '') + '</header>';
   }
   function btn(a, t, c) { return '<button class="btn ' + (c || '') + '" data-a="' + a + '">' + t + '</button>'; }
   function erro(m) { var e = X.$('#erro'); if (e) { e.textContent = m; e.hidden = false; e.scrollIntoView({ block: 'center' }); } else X.aviso(m, true); }
@@ -26,7 +26,7 @@
   function entrada(link) {
     link = link || {};
     var fixa = link.igreja && link.codigo, u = S.ult || {};
-    tela('entrada', '<div class="placa">' + X.extintor('Pó ABC') + '<div><h1>Extintores da igreja</h1><p>' + (fixa ? esc(X.nomeIgreja(link.igreja)) : 'Mananciais') + '</p></div></div>' +
+    tela('entrada', X.placa(fixa ? X.nomeIgreja(link.igreja) : '') +
       '<form class="corpo" id="fEntrar" novalidate><p>Caminhe pela igreja e cadastre cada extintor com o celular. Leva cerca de um minuto por extintor.</p>' +
       (fixa ? '' : '<label class="campo"><span>Igreja</span><select class="in" name="igreja"><option value="">Carregando…</option></select></label>' +
         '<label class="campo"><span>Código de acesso</span><input class="in" name="codigo" inputmode="numeric" autocomplete="off" maxlength="8" value="' + esc(link.codigo) + '"></label><p class="sub">São 6 números, enviados pela administração.</p>') +
@@ -63,7 +63,7 @@
     var l = vivos(), p = pendentes(), n = X.soma(l), feito = S.info.andamento === 'Concluído' && !p.length;
     var faixa = p.length ? '<div class="faixa"><b>' + X.plural(p.length, 'cadastro aguardando envio', 'cadastros aguardando envio') + '</b><p>' + (S.erroEnvio ? esc(S.erroEnvio) + ' ' : '') + (S.enviando ? 'Enviando…' : 'Já está guardado no celular e vai sozinho quando houver internet.') + '</p>' + (S.enviando ? '' : '<button class="txtbtn" data-a="enviar">Enviar agora</button>') + '</div>'
       : feito ? '<div class="faixa certo"><b>Levantamento concluído</b><p>Se algum extintor mudar, é só atualizar aqui e concluir de novo.</p></div>' : '';
-    tela('inicio', topo(X.nomeIgreja(S.sess.igreja), '<p>' + esc(S.sess.por) + '</p>', 'sair', 'Sair') + '<div class="corpo">' + faixa +
+    tela('inicio', topo(X.nomeIgreja(S.sess.igreja), '<p>MNCS | Safe</p>', 'sair', 'Sair') + '<div class="corpo">' + faixa +
       (l.length ? '<div class="resumo"><b>' + n + '</b><span>' + (n === 1 ? 'extintor cadastrado' : 'extintores cadastrados') + '</span></div><div class="lista">' + l.map(linha).join('') + '</div>'
         : '<div class="vazio">' + X.extintor('Água (AP)') + '<h2>Vá até o primeiro extintor</h2><p>Quando estiver na frente dele, toque no botão abaixo. O app pede uma foto e faz poucas perguntas.</p></div>') +
       '</div><div class="pe">' + btn('novo', l.length ? 'Cadastrar outro extintor' : 'Cadastrar extintor') + (l.length ? btn(feito ? 'relatorio' : 'concluir', feito ? 'Baixar relatório em PDF' : 'Já cadastrei todos', 'claro') : '') + '</div>');

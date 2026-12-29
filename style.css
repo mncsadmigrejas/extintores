@@ -2,6 +2,8 @@
 @font-face { font-family: Barlow; src: url(fontes/b600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: Barlow; src: url(fontes/b700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Barlow Condensed'; src: url(fontes/bc700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Montserrat; src: url(fontes/m800.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: Montserrat; src: url(fontes/m300.woff2) format('woff2'); font-weight: 300; font-display: swap; }
 /* Cores da sinalização de incêndio: quadro vermelho com borda amarela no piso, rótulos verde e azul */
 :root { --verm: #B5121B; --verm-e: #8E0C14; --amar: #FFC400; --tinta: #22262B; --cinza: #5D656E; --linha: #D5DADF; --fundo: #ECEFF2; --verde: #0F6E3E; --azul: #1457A8; color-scheme: light; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -32,7 +34,11 @@ select.in { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 
 /* Entrada: a placa */
 .placa { background: var(--verm); color: #fff; border: 10px solid var(--amar); margin: 18px 18px 0; padding: 22px 20px; display: flex; align-items: center; gap: 18px; }
-.placa h1 { font-size: 40px; } .placa p { margin-top: 8px; } .placa .ext { width: 74px; flex: none; background: #fff; padding: 8px 6px; }
+.placa h1 { font-size: 29px; } .placa p { margin-top: 8px; } .placa .simb { width: 84px; flex: none; }
+.simb { display: block; color: #fff; } .topo .simb { width: 46px; flex: none; }
+/* Mesmo contraste da logo da igreja: uma palavra pesada, outra leve */
+.marca { display: inline-flex; align-items: center; gap: .32em; font: 800 1em/1.1 Montserrat, sans-serif; white-space: nowrap; } .marca span { font-weight: 300; } .marca i { width: 2px; height: .95em; background: var(--amar); }
+.topo .marca { font-size: 22px; }
 
 /* Lista */
 .resumo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 14px; } .resumo b { font: 700 44px/1 'Barlow Condensed', sans-serif; }

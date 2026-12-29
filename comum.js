@@ -51,6 +51,10 @@
       '<path d="M18 48h34v30H18z" fill="' + t.cor + '"/><text x="35" y="' + (68) + '" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="' + (t.txt.length > 3 ? 14 : 17) + '" fill="' + (claro ? '#B5121B' : '#fff') + '">' + t.txt + '</text></svg>';
   };
 
+  X.simbolo = function () { return '<svg class="simb" viewBox="' + LOGO.vb + '" role="img" aria-label="Igreja Mananciais"><path fill="currentColor" d="' + LOGO.d + '"/></svg>'; };
+  X.marca = '<span class="marca"><b>MNCS</b><i aria-hidden="true"></i><span>Safe</span></span>';
+  X.placa = function (sub) { return '<div class="placa">' + X.simbolo() + '<div><h1 aria-label="MNCS Safe">' + X.marca + '</h1><p>Controle de extintores</p>' + (sub ? '<p><b>' + X.esc(sub) + '</b></p>' : '') + '</div></div>'; };
+
   /* ---------- Servidor ---------- */
   X.api = function (action, corpo, ms) {
     if (!C.API_URL) return Promise.reject(Object.assign(new Error('O app ainda não foi ligado à planilha.'), { definitivo: true }));

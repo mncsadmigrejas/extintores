@@ -10,10 +10,11 @@ window.gerarRelatorio = function (info, itens, fotos) {
   function cabe(s, larg) { s = limpo(s); if (doc.getTextWidth(s) <= larg) return s; while (s && doc.getTextWidth(s + '...') > larg) s = s.slice(0, -1); return s + '...'; }
 
   function cabecalho() {
+    doc.addImage(LOGO.simboloPDF, 'PNG', E, 11, 16, 16 / LOGO.razaoSimbolo, 'simb', 'FAST');
     var e = [['Igreja:', X.nomeIgreja(info.nome)], ['Contato:', info.responsavel || '-'], ['Telefone:', info.telefone || '-']];
     var d = [['Relatório:', 'Extintores de incêndio'], ['Data:', X.dataBR(info.concluidoEm)], ['Extintores:', total + ' em ' + X.plural(itens.length, 'ponto', 'pontos')]];
-    e.forEach(function (l, i) { f('bold', 10); t(l[0], E, 14 + i * 5); f('normal', 10); t(cabe(l[1], 66), E + 20, 14 + i * 5); });
-    d.forEach(function (l, i) { f('bold', 10); t(l[0], 110, 14 + i * 5); f('normal', 10); t(l[1], 134, 14 + i * 5); });
+    e.forEach(function (l, i) { f('bold', 10); t(l[0], E + 22, 14 + i * 5); f('normal', 10); t(cabe(l[1], 46), E + 41, 14 + i * 5); });
+    d.forEach(function (l, i) { f('bold', 10); t(l[0], 113, 14 + i * 5); f('normal', 10); t(l[1], 137, 14 + i * 5); });
     doc.setDrawColor(25, 26, 28); doc.setLineWidth(.4); doc.line(E, 28, D, 28);
   }
 
@@ -70,6 +71,6 @@ window.gerarRelatorio = function (info, itens, fotos) {
   });
 
   var N = doc.getNumberOfPages();
-  for (var p = 1; p <= N; p++) { doc.setPage(p); doc.setDrawColor(25, 26, 28); doc.line(E, 280, D, 280); f('normal', 9.5); t('Controle de extintores das igrejas Mananciais', E, 286); t('página ' + p + ' de ' + N, D, 286, { align: 'right' }); }
+  for (var p = 1; p <= N; p++) { doc.setPage(p); doc.setDrawColor(25, 26, 28); doc.line(E, 280, D, 280); f('normal', 9.5); doc.addImage(LOGO.completaPDF, 'PNG', E, 282.6, 32, 32 / LOGO.razaoCompleta, 'logo', 'FAST'); t('MNCS | Safe: controle de extintores', E + 37, 286); t('página ' + p + ' de ' + N, D, 286, { align: 'right' }); }
   return { doc: doc, blob: doc.output('blob'), nome: 'Extintores ' + info.nome.replace(/[^\wÀ-ÿ ]/g, '-') + '.pdf', base64: function () { return doc.output('datauristring').split('base64,')[1]; } };
 };
