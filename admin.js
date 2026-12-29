@@ -4,7 +4,7 @@
   try { senha = sessionStorage.getItem('ext_senha') || ''; } catch (e) {}
 
   function login(m) {
-    app.innerHTML = '<div class="tela">' + X.placa('Administração') + '<form class="corpo" id="f"><label class="campo"><span>Senha do administrador</span><input class="in" type="password" name="s" autocomplete="current-password"></label><p class="sub" style="margin-top:8px">Fica na aba Config da planilha.</p><p class="erro" role="alert">' + esc(m) + '</p><div style="height:14px"></div><button class="btn">Entrar</button></form></div>';
+    app.innerHTML = '<div class="tela entrar">' + X.capa('Painel da administração') + '<form class="folha" id="f"><label class="campo"><span>Senha do administrador</span><input class="in" type="password" name="s" autocomplete="current-password"></label><p class="sub" style="margin-top:8px">Fica na aba Config da planilha.</p><p class="erro" role="alert">' + esc(m) + '</p><div style="height:14px"></div><button class="btn">Entrar</button></form></div>';
     X.$('#f').onsubmit = function (e) { e.preventDefault(); senha = e.target.s.value.trim(); X.$('#f .btn').disabled = true; X.$('#f .btn').textContent = 'Entrando…'; carregar(); };
   }
   async function carregar() {
@@ -21,10 +21,11 @@
 
   function desenhar() {
     var at = P.igrejas.filter(function (i) { return i.ativa; }), it = P.itens, feitas = at.filter(function (i) { return i.andamento === 'Concluído'; }).length;
-    var h = '<header class="topo">' + X.simbolo() + '<div><h1 aria-label="MNCS Safe">' + X.marca + '</h1><p>Controle de extintores</p></div><button data-a="atualizar">Atualizar</button></header><div class="painel">';
+    var h = '<header class="topo largo">' + X.selinho() + '<div><h1 aria-label="MNCS Safe">' + X.marca + '</h1><p>Controle de extintores</p></div>' + X.icbtn('atualizar', 'atualizar', 'Atualizar') + '</header><div class="painel">';
     if (aberta) h += detalhe(at.filter(function (i) { return i.nome === aberta; })[0]);
     else {
-      h += '<div class="numeros"><div><b>' + feitas + ' de ' + at.length + '</b>igrejas concluídas</div><div><b>' + X.soma(it) + '</b>extintores</div><div class="r"><b>' + conta(it, 'vencido') + '</b>vencidos</div><div><b>' + conta(it, 'breve') + '</b>vencem em 60 dias</div><div><b>' + conta(it, 'semdata') + '</b>sem data</div></div>' +
+      var andando = at.filter(function (i) { return i.andamento === 'Em andamento'; }).length;
+      h += '<div class="visao">' + X.medir(it) + '<div class="avanco">' + X.simbolo() + '<div><b>' + feitas + ' de ' + at.length + '</b>igrejas concluídas' + (andando ? ', ' + andando + ' em andamento' : '') + '</div><div class="trilho">' + at.map(function (_, k) { return '<i class="' + (k < feitas ? 'f' : k < feitas + andando ? 'a' : '') + '"></i>'; }).join('') + '</div></div></div>' +
         '<div class="abas" role="tablist">' + [['igrejas', 'Igrejas'], ['atencao', 'Precisam de atenção'], ['mais', 'Planilha e acessos']].map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (aba === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>' + { igrejas: igrejas, atencao: atencao, mais: mais }[aba](at);
     }
     app.innerHTML = h + '</div>'; if (aberta) fotos();
@@ -33,7 +34,7 @@
     return '<div class="tab"><table><thead><tr><th>Igreja</th><th>Andamento</th><th class="n">Extintores</th><th class="n">Vencidos</th><th class="n">Vencem em 60 dias</th><th></th></tr></thead><tbody>' + at.map(function (i) {
       var l = de(i.nome);
       return '<tr><td><b>' + esc(i.nome) + '</b>' + (i.responsavel ? '<br><span class="sub">' + esc(i.responsavel) + '</span>' : '') + '</td><td><span class="selo ' + ({ 'Concluído': 'ok', 'Em andamento': 'breve' }[i.andamento] || 'semdata') + '">' + esc(i.andamento) + '</span></td>' + n(X.soma(l), 'Extintores') + n(conta(l, 'vencido'), 'Vencidos', 'verm') + n(conta(l, 'breve'), 'Vencem em 60 dias') +
-        '<td class="acoes"><button class="btn claro peq" data-a="convite" data-i="' + esc(i.nome) + '">Enviar link</button><button class="btn claro peq" data-a="ver" data-i="' + esc(i.nome) + '"' + (l.length ? '' : ' disabled style="background:#fff;color:#98A0A8"') + '>Ver</button></td></tr>';
+        '<td class="acoes"><button class="btn claro peq" data-a="convite" data-i="' + esc(i.nome) + '">Enviar link</button><button class="btn claro peq" data-a="ver" data-i="' + esc(i.nome) + '"' + (l.length ? '' : ' hidden') + '>Ver</button></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   function atencao() {
@@ -46,11 +47,11 @@
   function mais(at) {
     return '<div class="barra-det"><a class="btn peq" href="' + esc(P.planilha) + '" target="_blank" rel="noopener">Abrir a planilha</a><a class="btn claro peq" href="' + esc(P.pasta) + '" target="_blank" rel="noopener">Abrir a pasta de fotos</a></div>' +
       '<form id="nova" class="barra-det" style="margin:18px 0"><input class="in" name="nome" placeholder="Nome da igreja nova" aria-label="Nome da igreja nova" maxlength="60" style="flex:1 1 240px"><button class="btn claro peq" style="min-height:54px">Adicionar igreja</button></form>' +
-      '<div class="tab"><table><thead><tr><th>Igreja</th><th>Código</th><th></th></tr></thead><tbody>' + at.map(function (i) { return '<tr><td><b>' + esc(i.nome) + '</b></td><td>' + esc(i.codigo) + '</td><td class="acoes"><button class="btn claro peq" data-a="codigo" data-i="' + esc(i.nome) + '">Trocar código</button></td></tr>'; }).join('') + '</tbody></table></div><p class="sub" style="margin-top:12px">Para tirar uma igreja do app, troque SIM por NÃO na coluna Ativa da aba Igrejas.</p>';
+      '<div class="tab"><table><thead><tr><th>Igreja</th><th>Código</th><th></th></tr></thead><tbody>' + at.map(function (i) { return '<tr><td><b>' + esc(i.nome) + '</b></td><td class="cod">' + esc(i.codigo) + '</td><td class="acoes"><button class="btn claro peq" data-a="codigo" data-i="' + esc(i.nome) + '">Trocar código</button></td></tr>'; }).join('') + '</tbody></table></div><p class="sub" style="margin-top:12px">Para tirar uma igreja do app, troque SIM por NÃO na coluna Ativa da aba Igrejas.</p>';
   }
   function detalhe(i) {
     var l = de(i.nome);
-    return '<button class="txtbtn" data-a="lista">Voltar para as igrejas</button><div class="barra-det"><h2>' + esc(X.nomeIgreja(i.nome)) + '</h2><button class="btn peq" data-a="pdf" data-i="' + esc(i.nome) + '">Baixar relatório em PDF</button><button class="btn claro peq" data-a="corrigir" data-i="' + esc(i.nome) + '">Corrigir no app</button></div>' +
+    return '<div class="barra-det">' + X.icbtn('lista', 'voltar', 'Voltar para as igrejas') + '<h2>' + esc(X.nomeIgreja(i.nome)) + '</h2><button class="btn peq" data-a="pdf" data-i="' + esc(i.nome) + '">Baixar relatório em PDF</button><button class="btn claro peq" data-a="corrigir" data-i="' + esc(i.nome) + '">Corrigir no app</button></div>' +
       '<p>' + X.plural(X.soma(l), 'extintor', 'extintores') + '. ' + esc(i.andamento) + (i.concluidoEm ? ' em ' + X.dataBR(i.concluidoEm) : '') + '.' + (i.responsavel ? ' ' + esc(i.responsavel) + ', ' + esc(i.telefone) + '.' : '') + '</p><div class="det">' + l.map(function (x, k) {
         return '<div class="linha"><span class="mini" data-foto="' + esc(x.foto) + '">' + X.extintor(x.tipo) + '</span><span><b>' + (k + 1) + '. ' + esc(x.local) + '</b><span class="sub" style="display:block">' + (x.detalhe ? esc(x.detalhe) + '<br>' : '') + X.plural(x.quantidade, 'extintor', 'extintores') + ', ' + esc(x.tipo + ' ' + x.capacidade) + '<br>Recarga: ' + (x.recarga ? X.mesAno(x.recarga) : 'sem data') + '<br>Teste: ' + (x.teste || 'sem data') + (x.condicao ? '<br>' + esc(x.condicao) : '') + (x.obs ? '<br>' + esc(x.obs) : '') + '</span>' + X.selo(x) + '</span></div>';
       }).join('') + '</div>';
@@ -79,10 +80,19 @@
       d.onclick = function (e) { var a = e.target.dataset.x, m = X.$('textarea', d).value; if (a === 'copiar') navigator.clipboard.writeText(m).then(function () { e.target.textContent = 'Copiado'; }); if (a === 'zap') window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank'); if (a === 'fechar') d.close(); };
     },
     codigo: async function (b) {
-      if (!await X.confirmar('Trocar o código de ' + b.dataset.i + '?', 'O link enviado antes deixa de funcionar.', 'Trocar código')) return;
-      await X.api('adminNovoCodigo', { senha: senha, igreja: b.dataset.i }); X.aviso('Código trocado. Envie o link novo.'); carregar();
+      var novo = await pedirCodigo(b.dataset.i); if (!novo) return;
+      await X.api('adminNovoCodigo', { senha: senha, igreja: b.dataset.i, codigo: novo }); X.aviso('Código trocado. Envie o link novo.'); carregar();
     }
   };
+  function pedirCodigo(nome) {
+    return new Promise(function (ok) {
+      var d = document.createElement('dialog'); d.className = 'dlg';
+      d.innerHTML = '<form method="dialog"><h2>Novo código de ' + esc(nome) + '</h2><p>O link enviado antes deixa de funcionar.</p><input class="in" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" required placeholder="3 números" aria-label="Novo código" title="Digite 3 números"><div class="lado"><button class="btn claro" type="button">Voltar</button><button class="btn">Trocar código</button></div></form>';
+      document.body.appendChild(d); X.$('.claro', d).onclick = function () { d.close(''); };
+      X.$('form', d).onsubmit = function (e) { e.preventDefault(); d.close(X.$('input', d).value); };
+      d.onclose = function () { d.remove(); ok(d.returnValue); }; d.showModal();
+    });
+  }
   function achar(nome) { return P.igrejas.filter(function (i) { return i.nome === nome; })[0]; }
   app.addEventListener('click', async function (e) { var b = e.target.closest('[data-a]'); if (b) try { await A[b.dataset.a](b); } catch (x) { X.aviso(x.message || 'Não deu certo. Tente de novo.', true); } });
   app.addEventListener('submit', async function (e) { if (e.target.id !== 'nova') return; e.preventDefault(); try { await X.api('adminNovaIgreja', { senha: senha, nome: e.target.nome.value }); X.aviso('Igreja adicionada'); carregar(); } catch (x) { X.aviso(x.message, true); } });

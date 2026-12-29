@@ -68,7 +68,7 @@ function aba_(n) {
   if (!sh) throw new Error('A planilha ainda não foi preparada (rode "setup")');
   return sh;
 }
-function codigo_() { return String(Math.floor(100000 + Math.random() * 900000)); }
+function codigo_() { return String(Math.floor(Math.random() * 1000)).padStart(3, '0'); }
 function linhas_(nome, cols) {
   var sh = aba_(nome), n = sh.getLastRow() - 1;
   return n > 0 ? sh.getRange(2, 1, n, cols).getValues() : [];
@@ -159,7 +159,7 @@ function doPost(e) {
       case 'adminFotos': return json_(fotos_(b.ids, null));
       case 'adminRelatorio': return json_(relatorio_(achar_(b.igreja), b.pdf, travar));
       case 'adminNovaIgreja': travar(); return json_(novaIgreja_(b.nome));
-      case 'adminNovoCodigo': travar(); return json_(novoCodigo_(b.igreja));
+      case 'adminNovoCodigo': travar(); return json_(novoCodigo_(b.igreja, b.codigo));
       default: return json_({ ok: false, erro: 'Ação desconhecida' });
     }
   } catch (err) {
@@ -174,9 +174,10 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 /* ---------- Acesso ---------- */
 function tentativas_(chave, certo, msg) {
   var c = CacheService.getScriptCache(), k = 'erro_' + Utilities.base64EncodeWebSafe(chave, Utilities.Charset.UTF_8), n = Number(c.get(k)) || 0;
-  if (n >= 10) throw new Error('Muitas tentativas erradas. Espere 15 minutos.');
+  // Código curto: bloqueia cedo e por mais tempo
+  if (n >= 6) throw new Error('Muitas tentativas erradas. Espere 1 hora ou use o link enviado pela administração.');
   if (certo) return;
-  c.put(k, String(n + 1), 900);
+  c.put(k, String(n + 1), 3600);
   throw new Error(msg);
 }
 function checarAdmin_(s) {
@@ -305,8 +306,9 @@ function novaIgreja_(nome) {
   sh.getRange(sh.getLastRow() + 1, 1, 1, 4).setValues([[nome, 'SIM', codigo_(), 'Não começou']]);
   return { ok: true };
 }
-function novoCodigo_(nome) {
-  var c = codigo_();
+function novoCodigo_(nome, codigo) {
+  if (codigo && !/^\d{3}$/.test(codigo)) throw new Error('O código precisa ter 3 números');
+  var c = codigo || codigo_();
   aba_(ABA.IGR).getRange(achar_(nome).linha, 3).setValue(c);
   return { ok: true, codigo: c };
 }

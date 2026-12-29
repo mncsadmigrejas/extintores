@@ -48,12 +48,27 @@
         : '<path d="M27 15H16q-6 0-6 8v34" fill="none" stroke="#26282B" stroke-width="4" stroke-linecap="round"/><path d="M7 55h6v9H7z" fill="#26282B"/>') +
       '<path d="M34 6h22M34 14l20 4" stroke="#26282B" stroke-width="5" stroke-linecap="round"/><path d="M29 8h12v14H29z" fill="#26282B"/>' +
       '<path d="M18 38q0-16 17-16t17 16v54q0 4-4 4H22q-4 0-4-4z" fill="#D21A24"/><path d="M22 40q0-10 6-13v66h-4q-2 0-2-2z" fill="#fff" opacity=".18"/>' +
-      '<path d="M18 48h34v30H18z" fill="' + t.cor + '"/><text x="35" y="' + (68) + '" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="' + (t.txt.length > 3 ? 14 : 17) + '" fill="' + (claro ? '#B5121B' : '#fff') + '">' + t.txt + '</text></svg>';
+      '<path d="M18 48h34v30H18z" fill="' + t.cor + '"/><text x="35" y="67.500" text-anchor="middle" font-family="Red Hat Display,Arial,sans-serif" font-weight="800" font-size="' + (t.txt.length > 3 ? 11.500 : 14.500) + '" fill="' + (claro ? '#B5121B' : '#fff') + '">' + t.txt + '</text></svg>';
   };
 
   X.simbolo = function () { return '<svg class="simb" viewBox="' + LOGO.vb + '" role="img" aria-label="Igreja Mananciais"><path fill="currentColor" d="' + LOGO.d + '"/></svg>'; };
   X.marca = '<span class="marca"><b>MNCS</b><i aria-hidden="true"></i><span>Safe</span></span>';
-  X.placa = function (sub) { return '<div class="placa">' + X.simbolo() + '<div><h1 aria-label="MNCS Safe">' + X.marca + '</h1><p>Controle de extintores</p>' + (sub ? '<p><b>' + X.esc(sub) + '</b></p>' : '') + '</div></div>'; };
+  X.capa = function (sub) { return '<div class="capa">' + X.simbolo().replace('role="img" aria-label="Igreja Mananciais"', 'aria-hidden="true"') + '<div>' + X.simbolo() + '<h1 aria-label="MNCS Safe">' + X.marca + '</h1><p>Controle de extintores' + (sub ? '<br><b>' + X.esc(sub) + '</b>' : '') + '</p></div></div>'; };
+  X.selinho = function () { return '<span class="selo-marca">' + X.simbolo() + '</span>'; };
+  var IC = { voltar: '<path d="M15 5l-7 7 7 7"/>', ir: '<path d="M9 5l7 7-7 7"/>', fechar: '<path d="M6 6l12 12M18 6L6 18"/>', camera: '<path d="M4 8h3.2L9 5h6l1.8 3H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 4 8z"/><circle cx="12" cy="13.200" r="3.400"/>', certo: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', mais: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>', sair: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/>', atualizar: '<path d="M20 11a8 8 0 1 0-.8 4.500M20 5v6h-6"/>' };
+  X.ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; };
+  X.icbtn = function (acao, ic, nome) { return '<button class="icbtn" data-a="' + acao + '" aria-label="' + nome + '" title="' + nome + '">' + X.ic(ic) + '</button>'; };
+  /* Medidor em arco, como o manômetro: cada cor ocupa a sua parte do total */
+  X.medir = function (l) {
+    var tot = X.soma(l), at = 0, arco = 'M30.300 109.700A56 56 0 1 1 109.700 109.700', s = '', leg = '';
+    [['ok', 'Em dia'], ['breve', 'Vencem em 60 dias'], ['vencido', 'Vencidos'], ['semdata', 'Sem data']].forEach(function (p) {
+      var q = X.soma(l, function (i) { return X.situacao(i) === p[0]; }); if (!q) return;
+      var t = q / tot * 100, folga = q < tot ? 1.200 : 0;
+      s += '<path class="c-' + p[0] + '" style="background:none" pathLength="100" d="' + arco + '" stroke-dasharray="' + Math.max(.8, t - folga) + ' 200" stroke-dashoffset="' + -at + '"/>'; at += t;
+      leg += '<li><i class="c-' + p[0] + '"></i>' + p[1] + '<b>' + q + '</b></li>';
+    });
+    return '<div class="medir"><div class="medidor"><svg viewBox="8 8 124 112" aria-hidden="true"><path class="c-vazio" d="' + arco + '"/>' + s + '</svg><div><b>' + tot + '</b><span>' + (tot === 1 ? 'extintor' : 'extintores') + '</span></div></div><ul class="legenda">' + (leg || '<li>Nenhum cadastro ainda</li>') + '</ul></div>';
+  };
 
   /* ---------- Servidor ---------- */
   X.api = function (action, corpo, ms) {
