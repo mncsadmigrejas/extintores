@@ -1,6 +1,6 @@
 /* Guarda o app no aparelho para abrir sem internet. A rede vem primeiro, para as atualizações chegarem logo. */
-var V = 'ext-4';
-var A = ['./', 'index.html', 'style.css', 'config.js', 'logo.js', 'comum.js', 'relatorio.js', 'app.js', 'vendor/jspdf.umd.min.js', 'manifest.json', 'icons/icon-192.png', 'fontes/rhd.woff2', 'fontes/rht.woff2', 'fontes/m300.woff2', 'fontes/m800.woff2'];
+var V = 'ext-5';
+var A = ['./', 'index.html', 'style.css', 'config.js', 'logo.js', 'comum.js', 'relatorio.js', 'app.js', 'vendor/jspdf.umd.min.js', 'manifest.json', 'icons/icon-192.png', 'fontes/rhd.woff2', 'fontes/rht.woff2', 'fontes/m300.woff2', 'fontes/m600.woff2'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(A.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf('ext-') === 0 && n !== V; }).map(function (n) { return caches.delete(n); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

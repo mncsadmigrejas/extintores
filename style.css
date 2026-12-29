@@ -1,6 +1,6 @@
 @font-face { font-family: 'Red Hat Display'; src: url(fontes/rhd.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
 @font-face { font-family: 'Red Hat Text'; src: url(fontes/rht.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
-@font-face { font-family: Montserrat; src: url(fontes/m800.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: Montserrat; src: url(fontes/m600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: Montserrat; src: url(fontes/m300.woff2) format('woff2'); font-weight: 300; font-display: swap; }
 /* Vermelho do extintor para agir; verde, âmbar e vermelho do manômetro para informar */
 :root { --verm: #D0111E; --verm-e: #A30A15; --rosa: #FDECED; --amar: #FFBF1F; --verde: #12864A; --tinta: #1A1B1F; --cinza: #62656E; --linha: #E6E7EB; --fundo: #F4F5F7; --disp: 'Red Hat Display', system-ui, sans-serif; color-scheme: light; }
@@ -36,8 +36,8 @@ select.in { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .icbtn { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; background: #fff; } .icbtn:active { background: #E9EAEE; }
 .selo-marca { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 15px; background: var(--verm); } .selo-marca .simb { width: 30px; }
 .simb { display: block; color: #fff; }
-/* Mesmo contraste da logo da igreja: uma palavra pesada, outra leve */
-.marca { display: inline-flex; align-items: center; gap: .32em; font: 800 1em/1.1 Montserrat, sans-serif; letter-spacing: 0; white-space: nowrap; } .marca b { font-weight: 800; } .marca span { font-weight: 300; } .marca i { width: 2px; height: .95em; background: var(--amar); border-radius: 2px; }
+/* Mesmo contraste da logo da igreja: uma palavra leve, outra mais forte */
+.marca { display: inline-flex; align-items: center; gap: .32em; font: 300 1em/1.1 Montserrat, sans-serif; letter-spacing: 0; white-space: nowrap; } .marca b { font-weight: 300; } .marca span { font-weight: 600; } .marca i { width: 2px; height: .95em; background: var(--amar); border-radius: 2px; }
 
 /* Entrada: as ondas do símbolo da igreja ampliadas sobre o vermelho */
 .capa { position: relative; overflow: hidden; background: var(--verm); color: #fff; padding: calc(34px + env(safe-area-inset-top)) 24px 62px; }
