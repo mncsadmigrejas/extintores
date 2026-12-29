@@ -58,16 +58,16 @@
   var IC = { voltar: '<path d="M15 5l-7 7 7 7"/>', ir: '<path d="M9 5l7 7-7 7"/>', fechar: '<path d="M6 6l12 12M18 6L6 18"/>', camera: '<path d="M4 8h3.2L9 5h6l1.8 3H20a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 4 8z"/><circle cx="12" cy="13.200" r="3.400"/>', certo: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', mais: '<path d="M12 5v14M5 12h14"/>', menos: '<path d="M5 12h14"/>', sair: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/>', atualizar: '<path d="M20 11a8 8 0 1 0-.8 4.500M20 5v6h-6"/>' };
   X.ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; };
   X.icbtn = function (acao, ic, nome) { return '<button class="icbtn" data-a="' + acao + '" aria-label="' + nome + '" title="' + nome + '">' + X.ic(ic) + '</button>'; };
-  /* Medidor em arco, como o manômetro: cada cor ocupa a sua parte do total */
-  X.medir = function (l) {
-    var tot = X.soma(l), at = 0, arco = 'M30.300 109.700A56 56 0 1 1 109.700 109.700', s = '', leg = '';
-    [['ok', 'Em dia'], ['breve', 'Vencem em 60 dias'], ['vencido', 'Vencidos'], ['semdata', 'Sem data']].forEach(function (p) {
-      var q = X.soma(l, function (i) { return X.situacao(i) === p[0]; }); if (!q) return;
-      var t = q / tot * 100, folga = q < tot ? 1.200 : 0;
-      s += '<path class="c-' + p[0] + '" style="background:none" pathLength="100" d="' + arco + '" stroke-dasharray="' + Math.max(.8, t - folga) + ' 200" stroke-dashoffset="' + -at + '"/>'; at += t;
-      leg += '<li><i class="c-' + p[0] + '"></i>' + p[1] + '<b>' + q + '</b></li>';
-    });
-    return '<div class="medir"><div class="medidor"><svg viewBox="8 8 124 112" aria-hidden="true"><path class="c-vazio" d="' + arco + '"/>' + s + '</svg><div><b>' + tot + '</b><span>' + (tot === 1 ? 'extintor' : 'extintores') + '</span></div></div><ul class="legenda">' + (leg || '<li>Nenhum cadastro ainda</li>') + '</ul></div>';
+  /* Manômetro: o arco mostra quanto do total está dentro da validade */
+  X.ondas = function () { return X.simbolo().replace('role="img" aria-label="Igreja Mananciais"', 'aria-hidden="true"').replace('class="simb"', 'class="simb ondas"'); };
+  X.manometro = function (l) {
+    var tot = X.soma(l), bons = X.soma(l, function (i) { var s = X.situacao(i); return s === 'ok' || s === 'breve'; }), p = tot ? Math.floor(bons / tot * 100) : 0, arco = 'M35.200 124.800A63.400 63.400 0 1 1 124.800 124.800';
+    var riscos = ''; for (var k = 0; k <= 10; k++) { var a = (135 + k * 27) * Math.PI / 180; riscos += '<path d="M' + (80 + 50 * Math.cos(a)).toFixed(1) + ' ' + (80 + 50 * Math.sin(a)).toFixed(1) + 'L' + (80 + 45 * Math.cos(a)).toFixed(1) + ' ' + (80 + 45 * Math.sin(a)).toFixed(1) + '"/>'; }
+    return '<div class="mano" role="img" aria-label="' + p + '% dos extintores na validade"><svg viewBox="6 8 148 126" aria-hidden="true"><g class="riscos">' + riscos + '</g><path class="pista" d="' + arco + '"/>' + (p ? '<path class="valor" pathLength="100" d="' + arco + '" style="--p:' + p + '"/>' : '') + '</svg><div><b>' + p + '<small>%</small></b><span>na validade</span></div></div>';
+  };
+  X.placar = function (l) {
+    var q = function (s) { return X.soma(l, function (i) { return X.situacao(i) === s; }); }, sem = q('semdata');
+    return '<dl class="placar">' + [['ok', 'Em dia', q('ok')], ['breve', 'A vencer', q('breve')], ['vencido', q('vencido') === 1 ? 'Vencido' : 'Vencidos', q('vencido')]].concat(sem ? [['semdata', 'Sem data', sem]] : []).map(function (x) { return '<div><dd>' + x[2] + '</dd><dt><i class="c-' + x[0] + '"></i>' + x[1] + '</dt></div>'; }).join('') + '</dl>';
   };
 
   /* ---------- Servidor ---------- */

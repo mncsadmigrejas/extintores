@@ -1,6 +1,6 @@
 /* Painel da administração: andamento por igreja, vencimentos, relatórios e links de acesso */
 (function () {
-  var X = window.X, esc = X.esc, app = X.$('#app'), senha = '', P = null, aba = 'igrejas', aberta = '';
+  var X = window.X, jaViu = false, esc = X.esc, app = X.$('#app'), senha = '', P = null, aba = 'igrejas', aberta = '';
   try { senha = sessionStorage.getItem('ext_senha') || ''; } catch (e) {}
 
   function login(m) {
@@ -25,10 +25,10 @@
     if (aberta) h += detalhe(at.filter(function (i) { return i.nome === aberta; })[0]);
     else {
       var andando = at.filter(function (i) { return i.andamento === 'Em andamento'; }).length;
-      h += '<div class="visao">' + X.medir(it) + '<div class="avanco">' + X.simbolo() + '<div><b>' + feitas + ' de ' + at.length + '</b>igrejas concluídas' + (andando ? ', ' + andando + ' em andamento' : '') + '</div><div class="trilho">' + at.map(function (_, k) { return '<i class="' + (k < feitas ? 'f' : k < feitas + andando ? 'a' : '') + '"></i>'; }).join('') + '</div></div></div>' +
+      h += '<section class="heroi largo' + (jaViu ? '' : ' anima') + '">' + X.ondas() + X.manometro(it) + '<div class="avanco"><div><b>' + feitas + ' de ' + at.length + '</b>igrejas concluídas' + (andando ? ', ' + andando + ' em andamento' : '') + '</div><div class="trilho">' + at.map(function (_, k) { return '<i class="' + (k < feitas ? 'f' : k < feitas + andando ? 'a' : '') + '"></i>'; }).join('') + '</div><p>' + X.plural(X.soma(it), 'extintor cadastrado', 'extintores cadastrados') + '</p></div></section>' + X.placar(it) +
         '<div class="abas" role="tablist">' + [['igrejas', 'Igrejas'], ['atencao', 'Precisam de atenção'], ['mais', 'Planilha e acessos']].map(function (a) { return '<button role="tab" data-a="aba" data-v="' + a[0] + '" aria-selected="' + (aba === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>' + { igrejas: igrejas, atencao: atencao, mais: mais }[aba](at);
     }
-    app.innerHTML = h + '</div>'; if (aberta) fotos();
+    app.innerHTML = h + '</div>'; jaViu = true; if (aberta) fotos();
   }
   function igrejas(at) {
     return '<div class="tab"><table><thead><tr><th>Igreja</th><th>Andamento</th><th class="n">Extintores</th><th class="n">Vencidos</th><th class="n">Vencem em 60 dias</th><th></th></tr></thead><tbody>' + at.map(function (i) {

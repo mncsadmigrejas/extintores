@@ -7,7 +7,7 @@
   /* ---------- Telas ---------- */
   function tela(nome, html, aoVoltar) {
     S.tela = nome; voltar = aoVoltar || null;
-    app.innerHTML = '<div class="tela">' + html + '</div>'; window.scrollTo(0, 0);
+    app.innerHTML = '<div class="tela t-' + nome + '">' + html + '</div>'; window.scrollTo(0, 0);
     if (voltar && !(history.state && history.state.dentro)) history.pushState({ dentro: 1 }, '');
   }
   window.addEventListener('popstate', function () { if (voltar) { var v = voltar; v(); } });
@@ -65,10 +65,11 @@
     var l = vivos(), p = pendentes(), feito = S.info.andamento === 'Concluído' && !p.length;
     var faixa = p.length ? '<div class="faixa"><b>' + X.plural(p.length, 'cadastro aguardando envio', 'cadastros aguardando envio') + '</b><p>' + (S.erroEnvio ? esc(S.erroEnvio) + ' ' : '') + (S.enviando ? 'Enviando…' : 'Já está guardado no celular e vai sozinho quando houver internet.') + '</p>' + (S.enviando ? '' : '<button class="txtbtn" data-a="enviar">Enviar agora</button>') + '</div>'
       : feito ? '<div class="faixa certo"><b>Levantamento concluído</b><p>Se algum extintor mudar, é só atualizar aqui e concluir de novo.</p></div>' : '';
-    tela('inicio', topo(X.nomeIgreja(S.sess.igreja), '<p>MNCS | Safe</p>', 'sair', 'Sair') + '<div class="corpo">' + faixa +
-      (l.length ? X.medir(l) + '<div class="lista">' + l.map(linha).join('') + '</div>'
-        : '<div class="vazio">' + X.extintor('Pó ABC') + '<h2>Vá até o primeiro extintor</h2><p class="sub">Quando estiver na frente dele, toque no botão abaixo. O app pede uma foto e faz poucas perguntas.</p></div>') +
+    tela('inicio', '<section class="heroi' + (l.length ? '' : ' cheio') + (S.jaViu ? '' : ' anima') + '">' + X.ondas() + '<header class="topo">' + X.simbolo() + '<div><h1>' + esc(X.nomeIgreja(S.sess.igreja)) + '</h1><p>' + X.marca + '</p></div>' + X.icbtn('sair', 'sair', 'Sair') + '</header>' + (l.length ? X.manometro(l) : '<div class="vazio"><span class="disco">' + X.extintor('Pó ABC') + '</span><h2>Vá até o primeiro extintor</h2><p>Quando estiver na frente dele, toque no botão abaixo. O app pede uma foto e faz poucas perguntas.</p></div>') + '</section><div class="corpo">' + (l.length ? X.placar(l) : '') + faixa +
+      (l.length ? '<h2 class="tit">' + X.plural(X.soma(l), 'extintor', 'extintores') + '</h2><div class="lista">' + l.map(linha).join('') + '</div>'
+        : '') +
       '</div><div class="pe">' + btn('novo', X.ic('mais') + (l.length ? 'Cadastrar outro extintor' : 'Cadastrar extintor')) + (l.length ? btn(feito ? 'relatorio' : 'concluir', feito ? 'Baixar relatório em PDF' : 'Já cadastrei todos', 'claro') : '') + '</div>');
+    if (l.length) S.jaViu = true;
     fotosDaLista();
   }
   async function fotosDaLista() {
@@ -116,7 +117,7 @@
     },
     tipo: function (i) {
       var t = i.tipo && X.tipo(i.tipo);
-      return '<h1>Olhe o rótulo. Qual é o tipo?</h1><div class="tipos">' + X.TIPOS.map(function (o) { return '<button type="button" class="tipo" data-campo="tipo" data-v="' + esc(o.id) + '" aria-pressed="' + (o.id === i.tipo) + '">' + X.extintor(o.id) + '<b>' + esc(o.nome) + '</b><span>' + esc(o.dica) + '</span></button>'; }).join('') + '</div>' +
+      return '<h1>Olhe o rótulo. Qual é o tipo?</h1><div class="tipos">' + X.TIPOS.map(function (o) { return '<button type="button" class="tipo" data-campo="tipo" data-v="' + esc(o.id) + '" aria-pressed="' + (o.id === i.tipo) + '" style="--c:' + (o.cor === '#FFFFFF' ? '#D0111E' : o.cor) + '">' + X.extintor(o.id) + '<b>' + esc(o.nome) + '</b><span>' + esc(o.dica) + '</span></button>'; }).join('') + '</div>' +
         (t && t.caps.length ? '<div class="bloco" id="cap"><h3>Qual o tamanho?</h3><p class="sub">Está escrito no rótulo, em litros ou quilos.</p>' + chips('capacidade', t.caps.concat([['?', 'Não achei']]), i.capacidade || (D.semCap ? '?' : ''), 'q') + '</div>' : '') +
         (t && t.id === 'Não identificado' ? '<div class="bloco" id="cap">' + blocoEtiqueta(i, 'Fotografe o rótulo de perto') + '</div>' : '');
     },
@@ -147,11 +148,12 @@
       '<div class="corpo">' + (D.modo === 'parecido' && D.n === 0 ? '<div class="faixa"><b>' + esc(X.tipo(i.tipo).nome + ' ' + i.capacidade) + '</b><p>Mesmo tipo e mesma validade do anterior.</p></div>' : '') + TELAS[p](i) + '<p class="erro" id="erro" role="alert" hidden></p></div>' +
       '<div class="pe"><div class="lado">' + (ed || D.n === 0 ? '' : '<button class="btn claro redondo" data-a="voltar" aria-label="Voltar">' + X.ic('voltar') + '</button>') + btn('avancar', ed ? 'Salvar alteração' : D.n === D.passos.length - 1 ? 'Salvar extintor' : 'Continuar') + '</div></div>',
       function () { history.pushState({ dentro: 1 }, ''); recuar(); });
-    if (semRolar) window.scrollTo(0, y);
+    if (semRolar) window.scrollTo(0, y); else X.$('.corpo').classList.add(S.indo === 'volta' ? 'da-esq' : 'da-dir');
+    S.indo = '';
   }
   function recuar() {
     if (D.modo === 'editar') { ficha(D.item.id); }
-    else if (D.n > 0) { D.n--; guardar(); passo(); }
+    else if (D.n > 0) { S.indo = 'volta'; D.n--; guardar(); passo(); }
     else cancelar();
   }
   async function cancelar() {
@@ -189,17 +191,17 @@
   }
   function salvo(i) {
     S.ultimo = i.id;
-    tela('salvo', '<div class="corpo fim"><span class="certo-ic">' + X.ic('certo') + '</span><h1>Extintor salvo</h1><p>' + esc(i.local) + (i.detalhe ? ', ' + esc(i.detalhe) : '') + '</p><p style="margin-top:10px">' + X.selo(i) + '</p></div>' +
-      '<div class="pe">' + btn('parecido', 'Próximo é igual a este') + '<p class="sub" style="text-align:center;margin-top:-4px">Mesmo tipo, tamanho e validade</p>' + btn('novo', 'Próximo é diferente', 'claro') + btn('inicio', 'Ver a lista', 'claro') + '</div>', inicio);
+    tela('salvo', X.ondas() + '<div class="corpo fim"><span class="certo-ic">' + X.ic('certo') + '</span><h1>Extintor salvo</h1><p>' + esc(i.local) + (i.detalhe ? ', ' + esc(i.detalhe) : '') + '</p><p style="margin-top:10px">' + X.selo(i) + '</p></div>' +
+      '<div class="pe">' + btn('parecido', 'Próximo é igual a este') + '<p class="nota">Mesmo tipo, tamanho e validade</p>' + btn('novo', 'Próximo é diferente', 'claro') + btn('inicio', 'Ver a lista', 'claro') + '</div>', inicio);
   }
 
   function ficha(id) {
     var i = S.itens.filter(function (x) { return x.id === id; })[0]; if (!i) return inicio();
     D = null; S.aberto = id;
     function l(p, t, v) { return '<button data-a="editar" data-p="' + p + '" aria-label="Alterar ' + t.toLowerCase() + '"><small>' + t + '</small><b>' + v + '</b>' + X.ic('ir') + '</button>'; }
-    tela('ficha', topo(i.local, '', 'inicio', 'Voltar') + '<div class="corpo"><div class="fotobox tem">' + (i.fotoNova ? '<img alt="Foto do local" src="' + i.fotoNova + '">' : '<span data-foto="' + esc(i.foto) + '">' + X.extintor(i.tipo) + '</span>') + '</div>' + (i.erro ? '<p class="erro">Não enviado: ' + esc(i.erro) + '</p>' : '') +
+    tela('ficha', '<section class="retrato">' + (i.fotoNova ? '<img alt="Foto do local" src="' + i.fotoNova + '">' : '<span data-foto="' + esc(i.foto) + '">' + X.extintor(i.tipo) + '</span>') + X.icbtn('inicio', 'voltar', 'Voltar') + '<div><h1>' + esc(i.local) + '</h1><p>' + X.plural(i.quantidade, 'extintor', 'extintores') + ', ' + esc(i.tipo + ' ' + i.capacidade) + '</p>' + X.selo(i) + '</div></section><div class="corpo">' + (i.erro ? '<p class="erro">Não enviado: ' + esc(i.erro) + '</p>' : '') +
       '<div class="ficha">' + l('foto', 'Foto', 'Foto do local') + l('local', 'Local', esc(i.local + (i.detalhe ? ', ' + i.detalhe : ''))) + l('tipo', 'Tipo e tamanho', esc(i.tipo + ' ' + i.capacidade)) +
-      l('validade', 'Validade da recarga', (i.recarga ? X.mesAno(i.recarga) : 'Não encontrada') + ' ' + X.selo(i)) + l('validade', 'Teste hidrostático', i.teste ? 'Até ' + i.teste : 'Não encontrado') +
+      l('validade', 'Validade da recarga', (i.recarga ? X.mesAno(i.recarga) : 'Não encontrada')) + l('validade', 'Teste hidrostático', i.teste ? 'Até ' + i.teste : 'Não encontrado') +
       l('final', 'Quantidade e condição', X.plural(i.quantidade, 'extintor', 'extintores') + ', ' + esc((i.condicao || 'não informada').toLowerCase())) + '</div><button class="txtbtn" data-a="excluir" style="color:var(--verm)">Apagar este cadastro</button></div>', inicio);
     X.fotos([i.fotoNova ? '' : i.foto], pedirFotos).then(pintar).catch(function () {});
   }
@@ -226,7 +228,7 @@
       if (pendentes().length) throw new Error('Ainda há cadastros sem enviar. ' + (S.erroEnvio || 'Conecte à internet e tente de novo.'));
       var r = await X.api('concluir', S.sess); S.info = r.info; guardarInfo();
     } catch (e) { if (S.tela === 'concluir') { b.disabled = false; b.textContent = 'Sim, concluir'; } return erro(e.message); }
-    tela('fim', '<div class="corpo fim"><span class="certo-ic">' + X.ic('certo') + '</span><h1>Levantamento concluído</h1><p>A administração já recebeu os dados de ' + esc(X.nomeIgreja(S.sess.igreja)) + '. Obrigado!</p></div><div class="pe">' + btn('relatorio', 'Baixar relatório em PDF') + btn('inicio', 'Ver a lista', 'claro') + '</div>', inicio);
+    tela('fim', X.ondas() + '<div class="corpo fim"><span class="certo-ic">' + X.ic('certo') + '</span><h1>Levantamento concluído</h1><p>A administração já recebeu os dados de ' + esc(X.nomeIgreja(S.sess.igreja)) + '. Obrigado!</p></div><div class="pe">' + btn('relatorio', 'Baixar relatório em PDF') + btn('inicio', 'Ver a lista', 'claro') + '</div>', inicio);
     montar().then(function (r) { return X.api('relatorio', Object.assign({ pdf: r.base64() }, S.sess), 180000); }).catch(function () { /* a administração também pode gerar pelo painel */ });
   }
   function jspdf() { return window.jspdf ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'vendor/jspdf.umd.min.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('Sem internet para montar o relatório.')); }; document.head.appendChild(s); }); }
